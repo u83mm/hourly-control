@@ -22,8 +22,8 @@
             ];                     
         }
         
-        private function splitUrl(): array|string {           
-            $url = $_SERVER['REQUEST_URI'] === '/' ? 'home' : $_SERVER['REQUEST_URI'];
+        /*private function splitUrl(): array|string {           
+            $url = $_SERVER['REQUEST_URI'] === '/' ? 'home' : parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
             $url = explode('/', trim($url, "/")); 
             
             if(empty($url[0])) {
@@ -32,7 +32,23 @@
             }                                 
 
             return $url;
-        }
+        }*/
+        
+        private function splitUrl(): array {
+			$rawUri = $_SERVER['REQUEST_URI'] ?? '/';
+			$path = parse_url($rawUri, PHP_URL_PATH);
+
+			if (!is_string($path) || $path === '' || $path === '/') {
+				return ['home'];
+			}
+
+			$segments = explode('/', trim($path, '/'));
+
+			return array_values(array_filter(
+				$segments,
+				static fn (string $segment): bool => $segment !== ''
+			));
+		}
 
         public function router(): void {            
             try {
